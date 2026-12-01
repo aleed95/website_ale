@@ -20,6 +20,10 @@ const { locale, title } = Astro.props;
 const strings = t(locale);
 const servicesPath = getRoutePath('services', locale);
 const services = await useSanity(Astro.locals).client.fetch(HOME_SERVICES_QUERY, { language: locale });
+
+/** Card colour: green for children and young people, blue for adults (alternating if unset). */
+const audienceOf = (audience: string | null | undefined, index: number) =>
+  audience === 'young' || audience === 'adults' ? audience : index % 2 === 0 ? 'young' : 'adults';
 ---
 
 {
@@ -27,9 +31,9 @@ const services = await useSanity(Astro.locals).client.fetch(HOME_SERVICES_QUERY,
     <section class="section" aria-labelledby="services-title">
       <Container>
         <SectionHeading id="services-title" label={strings.nav.services} title={title} href={servicesPath} linkLabel={strings.home.allServices} />
-        <ol role="list" class="services">
+        <ol role="list" class="services" data-count={services.length}>
           {services.map((service, index) => (
-            <li class="card service">
+            <li class:list={['card', 'service', `service--${audienceOf(service.audience, index)}`]}>
               <span class="service-number" aria-hidden="true">
                 {String(index + 1).padStart(2, '0')}
               </span>
@@ -49,19 +53,37 @@ const services = await useSanity(Astro.locals).client.fetch(HOME_SERVICES_QUERY,
 
 <style>
   /* Services: occasional Dry Sage / Pale Sky cards (manual p.09) -------------- */
+  /* Balanced rows: 1 column on phones, 2 on tablets, 3 on wide screens (6 cards → 3 + 3);
+     4 cards → 2 + 2 instead of 3 + 1. */
   .services {
     display: grid;
     gap: var(--space-s);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 40rem) {
+    .services {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .services:not([data-count='4']) {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 
   .service {
     padding: var(--space-m);
     border-radius: var(--radius-m);
+  }
+
+  /* Children and young people: Dry Sage. Adults: Pale Sky. */
+  .service--young {
     background-color: var(--color-surface-sage);
   }
 
-  .service:nth-child(even) {
+  .service--adults {
     background-color: var(--color-surface-sky);
   }
 
@@ -74,7 +96,7 @@ const services = await useSanity(Astro.locals).client.fetch(HOME_SERVICES_QUERY,
     color: var(--palette-charcoal-brown);
   }
 
-  .service:nth-child(even) .service-number {
+  .service--adults .service-number {
     color: var(--palette-ebony);
   }
 

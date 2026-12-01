@@ -43,6 +43,21 @@ export const service = defineType({
       description: 'Facoltativa.',
     }),
     defineField({
+      name: 'audience',
+      title: 'Per chi è',
+      type: 'string',
+      group: 'content',
+      description: 'Decide il colore della scheda in home: verde per bambini e ragazzi, azzurro per gli adulti.',
+      options: {
+        list: [
+          { title: 'Bambini e ragazzi', value: 'young' },
+          { title: 'Adulti', value: 'adults' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+    }),
+    defineField({
       name: 'order',
       title: 'Ordine di visualizzazione',
       type: 'number',

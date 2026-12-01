@@ -75,6 +75,7 @@ const navLinkFields = /* groq */ `
 const serviceCardFields = /* groq */ `
   _id,
   title,
+  audience,
   "slug": slug.current,
   summary,
   image { ${imageFields} }
