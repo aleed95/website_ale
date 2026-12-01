@@ -75,23 +75,31 @@ export default async function comingSoon(request: Request, context: Context): Pr
     });
   }
 
-  // Unlocked browser: the real site, still hidden from search engines.
-  if (token && context.cookies.get(COOKIE) === token) {
-    const response = await context.next();
-    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-    response.headers.set('Cache-Control', 'no-store');
-    return response;
-  }
+  // Unlocked browser: hand the request back to Netlify untouched. (Waiting for the page
+  // with context.next() made this function fail whenever an on-demand page was slow.)
+  // Search engines never get here: they have no cookie and robots.txt disallows all.
+  if (token && context.cookies.get(COOKIE) === token) return;
 
   // Everyone else: the under-construction page, with "temporarily unavailable" status.
-  const page = await fetch(new URL(COMING_SOON_PATH, url));
-  const headers = withSecurityHeaders(new Headers(page.headers));
-  headers.set('Content-Type', 'text/html; charset=utf-8');
+  const headers = withSecurityHeaders(new Headers({ 'Content-Type': 'text/html; charset=utf-8' }));
   headers.set('Retry-After', '86400');
   headers.set('X-Robots-Tag', 'noindex, nofollow');
   headers.set('Cache-Control', 'no-store');
-  return new Response(page.body, { status: 503, headers });
+  try {
+    const page = await fetch(new URL(COMING_SOON_PATH, url));
+    if (page.ok) return new Response(page.body, { status: 503, headers });
+  } catch {
+    // fall through to the minimal page
+  }
+  return new Response(FALLBACK_PAGE, { status: 503, headers });
 }
+
+/** Shown if the under-construction page itself cannot be loaded. */
+const FALLBACK_PAGE =
+  '<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<title>Alessandro Dini — sito in costruzione</title>' +
+  '<body style="font-family:system-ui,sans-serif;background:#FFFAEE;color:#2A2D24;display:grid;place-items:center;min-height:100vh;margin:0">' +
+  '<p>Il sito è in costruzione. Torna a trovarci presto!</p></body></html>';
 
 export const config: Config = {
   path: '/*',

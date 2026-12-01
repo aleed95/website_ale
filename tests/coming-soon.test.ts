@@ -74,10 +74,22 @@ test('the secret link sets a hashed cookie and redirects without the secret', as
   assert.ok(cookie.includes('HttpOnly') && cookie.includes('Secure'));
 });
 
-test('an unlocked browser sees the real site, still noindex', async () => {
-  const response = await run('/servizi/', TOKEN);
-  assert.equal(await response?.text(), 'REAL SITE');
-  assert.equal(response?.headers.get('x-robots-tag'), 'noindex, nofollow');
+test('an unlocked browser is passed through to the real site untouched', async () => {
+  assert.equal(await run('/servizi/', TOKEN), undefined);
+});
+
+test('if the under-construction page cannot be loaded, a minimal 503 page is shown', async () => {
+  const original = g.fetch;
+  g.fetch = async () => {
+    throw new Error('network');
+  };
+  try {
+    const response = await run('/');
+    assert.equal(response?.status, 503);
+    assert.match(await response!.text(), /in costruzione/);
+  } finally {
+    g.fetch = original;
+  }
 });
 
 test('a cookie containing the raw secret is rejected', async () => {
