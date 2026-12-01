@@ -79,7 +79,13 @@ export const project = defineType({
           return end && start && end < start ? 'La data di fine è precedente a quella di inizio.' : true;
         }),
     }),
-    defineField({ name: 'client', title: 'Committente', type: 'string', group: 'details' }),
+    defineField({
+      name: 'client',
+      title: 'Progetto di',
+      type: 'string',
+      group: 'details',
+      description: 'L’ente, l’associazione o l’azienda di cui fa parte il progetto. Es.: "Chirone APS".',
+    }),
     defineField({ name: 'location', title: 'Luogo', type: 'string', group: 'details' }),
     defineField({
       name: 'relatedServices',

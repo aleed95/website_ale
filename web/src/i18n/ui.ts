@@ -175,7 +175,7 @@ export const ui: Record<Locale, UiStrings> = {
     },
     projects: {
       period: 'Periodo',
-      client: 'Committente',
+      client: 'Progetto di',
       location: 'Luogo',
       category: 'Categoria',
       gallery: 'Galleria',
@@ -294,7 +294,7 @@ export const ui: Record<Locale, UiStrings> = {
     },
     projects: {
       period: 'Period',
-      client: 'Client',
+      client: 'A project by',
       location: 'Location',
       category: 'Category',
       gallery: 'Gallery',
