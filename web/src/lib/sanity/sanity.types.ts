@@ -49,6 +49,7 @@ export type SocialLink = {
     | "inaturalist"
     | "researchgate"
     | "orcid"
+    | "substack"
     | "other";
   label?: string;
   url: string;
@@ -66,13 +67,7 @@ export type NavLink = {
   label?: LocaleString;
   linkType: "internal" | "page" | "external";
   internalPage?:
-    | "home"
-    | "about"
-    | "services"
-    | "projects"
-    | "publications"
-    | "articles"
-    | "contact";
+    "home" | "about" | "services" | "projects" | "articles" | "contact";
   page?: PageReference;
   url?: string;
 };
@@ -209,8 +204,8 @@ export type SectionPages = {
   _rev: string;
   services: SectionIntro;
   projects: SectionIntro;
-  publications: SectionIntro;
   articles: SectionIntro;
+  publications: SectionIntro;
   contact: SectionIntro;
   contactForm?: {
     formTitle?: string;
@@ -711,6 +706,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
       | "orcid"
       | "other"
       | "researchgate"
+      | "substack"
       | "youtube";
     label: string | null;
     url: string;
@@ -744,7 +740,6 @@ export type NAVIGATION_QUERY_RESULT = {
       | "contact"
       | "home"
       | "projects"
-      | "publications"
       | "services"
       | null;
     url: string | null;
@@ -762,7 +757,6 @@ export type NAVIGATION_QUERY_RESULT = {
       | "contact"
       | "home"
       | "projects"
-      | "publications"
       | "services"
       | null;
     url: string | null;

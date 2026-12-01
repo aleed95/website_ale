@@ -12,7 +12,7 @@ import PublicationItem from '@/components/content/PublicationItem.astro';
 import Pictogram from '@/assets/brand/pittogramma-verde-arancio.svg';
 import PictogramLight from '@/assets/brand/pittogramma-beige-arancio.svg';
 import Figure from '@/components/content/Figure.astro';
-import { getRouteAlternates, getRoutePath, type Locale } from '@/i18n/config';
+import { getPublicationsPath, getRouteAlternates, getRoutePath, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/ui';
 import { buildSeo } from '@/lib/seo';
 import { useSanity } from '@/lib/sanity/fetch';
@@ -222,7 +222,7 @@ const manifesto = page?.manifesto?.quote ? page.manifesto : null;
             id="publications-title"
             label={strings.nav.publications}
             title={page?.publicationsTitle}
-            href={getRoutePath('publications', locale)}
+            href={getPublicationsPath(locale)}
             linkLabel={strings.home.allPublications}
           />
           <div class="publications">

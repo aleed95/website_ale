@@ -8,6 +8,7 @@ export const socialPlatforms = [
   { title: 'iNaturalist', value: 'inaturalist' },
   { title: 'ResearchGate', value: 'researchgate' },
   { title: 'ORCID', value: 'orcid' },
+  { title: 'Substack', value: 'substack' },
   { title: 'Altro', value: 'other' },
 ] as const;
 

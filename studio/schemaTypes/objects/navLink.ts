@@ -6,8 +6,7 @@ export const sitePages = [
   { title: 'Chi sono', value: 'about' },
   { title: 'Servizi', value: 'services' },
   { title: 'Progetti', value: 'projects' },
-  { title: 'Pubblicazioni', value: 'publications' },
-  { title: 'Articoli', value: 'articles' },
+  { title: 'Divulgazione (articoli e pubblicazioni)', value: 'articles' },
   { title: 'Contatti', value: 'contact' },
 ] as const;
 

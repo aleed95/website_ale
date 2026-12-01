@@ -49,8 +49,7 @@ translated and defined once in [`web/src/i18n/config.ts`](web/src/i18n/config.ts
 | About | `/chi-sono/` | `/en/about/` |
 | Services | `/servizi/` | `/en/services/` |
 | Projects | `/progetti/` (+ `/progetti/<slug>/`) | `/en/projects/` |
-| Publications | `/pubblicazioni/` | `/en/publications/` |
-| Articles | `/articoli/` (+ `/articoli/<slug>/`) | `/en/articles/` |
+| Divulgazione (articles + publications) | `/divulgazione/` (+ `/divulgazione/<slug>/`) | `/en/outreach/` |
 | Contact | `/contatti/` | `/en/contact/` |
 
 Every page emits `hreflang` alternates and a canonical URL; the language switcher links

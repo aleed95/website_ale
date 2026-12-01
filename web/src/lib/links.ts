@@ -1,4 +1,4 @@
-import { getDetailPath, getRoutePath, isLocale, locales, type Locale, type RouteKey } from '@/i18n/config';
+import { getDetailPath, getRoutePath, isLocale, locales, routeKeys, type Locale, type RouteKey } from '@/i18n/config';
 import type { NAVIGATION_QUERY_RESULT } from './sanity/sanity.types';
 
 type NavLink = NonNullable<NonNullable<NAVIGATION_QUERY_RESULT>['mainMenu']>[number];
@@ -22,7 +22,7 @@ export function resolveNavLink(link: NavLink, locale: Locale): ResolvedLink | nu
 
   switch (link.linkType) {
     case 'internal':
-      return link.internalPage
+      return link.internalPage && (routeKeys as readonly string[]).includes(link.internalPage)
         ? { ...base, href: getRoutePath(link.internalPage as RouteKey, locale), external: false }
         : null;
     case 'page':

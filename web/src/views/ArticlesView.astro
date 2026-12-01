@@ -1,24 +1,36 @@
 ---
+/**
+ * "Divulgazione" / "Outreach": the articles first, then the publications (anchor
+ * #pubblicazioni / #publications). The page header uses the "Articoli" texts of
+ * "Testi delle sezioni"; the publications part uses the "Pubblicazioni" texts.
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/ui/Container.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import EmptyState from '@/components/ui/EmptyState.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
 import ArticleCard from '@/components/content/ArticleCard.astro';
+import PublicationsList from '@/components/content/PublicationsList.astro';
 import { getRouteAlternates, type Locale } from '@/i18n/config';
+import { t } from '@/i18n/ui';
 import { getSectionMeta } from '@/lib/sections';
 import { useSanity } from '@/lib/sanity/fetch';
-import { ARTICLES_QUERY } from '@/lib/sanity/queries';
+import { ARTICLES_QUERY, PUBLICATIONS_QUERY } from '@/lib/sanity/queries';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const strings = t(locale);
 const sanity = useSanity(Astro.locals);
-const [meta, articles] = await Promise.all([
+const [meta, publicationsMeta, articles, publications] = await Promise.all([
   getSectionMeta(sanity, 'articles', locale),
+  getSectionMeta(sanity, 'publications', locale),
   sanity.client.fetch(ARTICLES_QUERY, { language: locale }),
+  sanity.client.fetch(PUBLICATIONS_QUERY, { language: locale }),
 ]);
+const publicationsId = locale === 'it' ? 'pubblicazioni' : 'publications';
 ---
 
 <BaseLayout
@@ -30,20 +42,46 @@ const [meta, articles] = await Promise.all([
   alternates={getRouteAlternates('articles')}
 >
   <PageHeader title={meta.title} eyebrow={meta.eyebrow} intro={meta.intro} />
-  <Container class="listing">
-    {articles.length === 0 && <EmptyState locale={locale} />}
-    <ul role="list" class="card-grid">
-      {articles.map((article) => (
-        <li>
-          <ArticleCard article={article} locale={locale} />
-        </li>
-      ))}
-    </ul>
-  </Container>
+
+  {articles.length === 0 && publications.length === 0 && <Container><EmptyState locale={locale} /></Container>}
+
+  {
+    articles.length > 0 && (
+      <section class="section part" aria-labelledby="articles-title">
+        <Container>
+          <SectionHeading id="articles-title" label={strings.articles.list} />
+          <ul role="list" class="card-grid">
+            {articles.map((article) => (
+              <li>
+                <ArticleCard article={article} locale={locale} />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+    )
+  }
+
+  {
+    publications.length > 0 && (
+      <section class="section section--alt part" id={publicationsId} aria-labelledby="publications-title">
+        <Container>
+          <SectionHeading id="publications-title" label={strings.nav.publications} title={publicationsMeta.title} />
+          {publicationsMeta.intro && <p class="part-intro">{publicationsMeta.intro}</p>}
+          <PublicationsList publications={publications} locale={locale} />
+        </Container>
+      </section>
+    )
+  }
 </BaseLayout>
 
 <style>
-  :global(.listing) {
-    padding-bottom: var(--space-2xl);
+  .part {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .part-intro {
+    max-width: 40rem;
+    margin-bottom: var(--space-l);
   }
 </style>

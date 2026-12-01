@@ -9,7 +9,6 @@ import AboutView from '@/views/AboutView.astro';
 import ServicesView from '@/views/ServicesView.astro';
 import ProjectsView from '@/views/ProjectsView.astro';
 import ProjectView from '@/views/ProjectView.astro';
-import PublicationsView from '@/views/PublicationsView.astro';
 import ArticlesView from '@/views/ArticlesView.astro';
 import ArticleView from '@/views/ArticleView.astro';
 import ContactView from '@/views/ContactView.astro';
@@ -60,7 +59,6 @@ const key = target.kind === 'section' ? target.key : null;
 {key === 'about' && <AboutView locale={locale} />}
 {key === 'services' && <ServicesView locale={locale} />}
 {key === 'projects' && <ProjectsView locale={locale} />}
-{key === 'publications' && <PublicationsView locale={locale} />}
 {key === 'articles' && <ArticlesView locale={locale} />}
 {key === 'contact' && <ContactView locale={locale} />}
 {target.kind === 'thanks' && <ContactThanksView locale={locale} />}

@@ -7,8 +7,8 @@ import { defineDocuments, defineLocations, type PresentationPluginOptions } from
 export const PREVIEW = '/anteprima';
 
 const sections = {
-  it: { home: '/', about: '/chi-sono/', services: '/servizi/', projects: '/progetti/', publications: '/pubblicazioni/', articles: '/articoli/', contact: '/contatti/' },
-  en: { home: '/en/', about: '/en/about/', services: '/en/services/', projects: '/en/projects/', publications: '/en/publications/', articles: '/en/articles/', contact: '/en/contact/' },
+  it: { home: '/', about: '/chi-sono/', services: '/servizi/', projects: '/progetti/', articles: '/divulgazione/', contact: '/contatti/' },
+  en: { home: '/en/', about: '/en/about/', services: '/en/services/', projects: '/en/projects/', articles: '/en/outreach/', contact: '/en/contact/' },
 } as const;
 type Lang = keyof typeof sections;
 const lang = (value: unknown): Lang => (value === 'en' ? 'en' : 'it');
@@ -18,7 +18,7 @@ export const mainDocuments = defineDocuments([
   ...(['it', 'en'] as const).flatMap((l) => [
     { route: href(sections[l].home), filter: `_id == "homePage-${l}"` },
     { route: href(sections[l].about), filter: `_id == "biography-${l}"` },
-    ...(['services', 'projects', 'publications', 'articles', 'contact'] as const).map((key) => ({
+    ...(['services', 'projects', 'articles', 'contact'] as const).map((key) => ({
       route: href(sections[l][key]),
       filter: `_id == "sectionPages-${l}"`,
     })),
@@ -48,7 +48,7 @@ const detail = (key: 'projects' | 'articles' | null) =>
       return {
         locations: [
           { title: String(doc.title ?? '').replace(/\*/g, ''), href: href(`${base}${doc.slug}/`) },
-          ...(key ? [{ title: key === 'projects' ? 'Elenco progetti' : 'Elenco articoli', href: href(sections[l][key]) }] : []),
+          ...(key ? [{ title: key === 'projects' ? 'Elenco progetti' : 'Divulgazione', href: href(sections[l][key]) }] : []),
         ],
       };
     },
@@ -71,8 +71,8 @@ export const locations: NonNullable<PresentationPluginOptions['resolve']>['locat
   }),
   publication: defineLocations({
     locations: [
-      { title: 'Pubblicazioni', href: href(sections.it.publications) },
-      { title: 'Publications (EN)', href: href(sections.en.publications) },
+      { title: 'Divulgazione', href: href(sections.it.articles) },
+      { title: 'Outreach (EN)', href: href(sections.en.articles) },
     ],
   }),
   siteSettings: defineLocations({ locations: [{ title: 'Tutte le pagine (footer, contatti)', href: href('/') }] }),

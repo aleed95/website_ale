@@ -22,6 +22,27 @@
 # ── Redirects ────────────────────────────────────────────────────────────────
 
 # Easy-to-remember entry to the content editor (Sanity Studio).
+# Old section URLs: articles and publications were merged into "Divulgazione".
+[[redirects]]
+  from = "/articoli/*"
+  to = "/divulgazione/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/pubblicazioni/"
+  to = "/divulgazione/#pubblicazioni"
+  status = 301
+
+[[redirects]]
+  from = "/en/articles/*"
+  to = "/en/outreach/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/en/publications/"
+  to = "/en/outreach/#publications"
+  status = 301
+
 [[redirects]]
   from = "/admin"
   to = "https://alessandrodini.sanity.studio/"

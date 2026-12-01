@@ -9,7 +9,8 @@ import type { Locale, RouteKey } from './config';
 type PublicationType = 'paper' | 'book' | 'chapter' | 'report' | 'popular' | 'proceedings' | 'other';
 
 interface UiStrings {
-  nav: Record<RouteKey, string>;
+  /** Section names; "publications" is now a part of the Divulgazione page. */
+  nav: Record<RouteKey | 'publications', string>;
   a11y: {
     skipToContent: string;
     mainNavigation: string;
@@ -70,6 +71,8 @@ interface UiStrings {
     watchOn: string;
   };
   articles: {
+    /** Heading of the articles list inside the Divulgazione page. */
+    list: string;
     publishedOn: string;
     by: string;
     author: string;
@@ -118,7 +121,7 @@ export const ui: Record<Locale, UiStrings> = {
       services: 'Servizi',
       projects: 'Progetti',
       publications: 'Pubblicazioni',
-      articles: 'Articoli',
+      articles: 'Divulgazione',
       contact: 'Contatti',
     },
     a11y: {
@@ -181,6 +184,7 @@ export const ui: Record<Locale, UiStrings> = {
       watchOn: 'Guarda il video su',
     },
     articles: {
+      list: 'Articoli',
       publishedOn: 'Pubblicato il',
       by: 'di',
       author: 'Autore',
@@ -235,7 +239,7 @@ export const ui: Record<Locale, UiStrings> = {
       services: 'Services',
       projects: 'Projects',
       publications: 'Publications',
-      articles: 'Articles',
+      articles: 'Outreach',
       contact: 'Contact',
     },
     a11y: {
@@ -298,6 +302,7 @@ export const ui: Record<Locale, UiStrings> = {
       watchOn: 'Watch the video on',
     },
     articles: {
+      list: 'Articles',
       publishedOn: 'Published on',
       by: 'by',
       author: 'Author',

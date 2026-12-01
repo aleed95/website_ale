@@ -7,6 +7,7 @@ const platformNames: Record<string, string> = {
   inaturalist: 'iNaturalist',
   researchgate: 'ResearchGate',
   orcid: 'ORCID',
+  substack: 'Substack',
 };
 
 export function socialLabel(link: { platform: string; label?: string | null }): string {

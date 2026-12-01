@@ -22,7 +22,6 @@ export const routeKeys = [
   'about',
   'services',
   'projects',
-  'publications',
   'articles',
   'contact',
 ] as const;
@@ -34,8 +33,8 @@ const routes: Record<RouteKey, Record<Locale, string>> = {
   about: { it: '/chi-sono/', en: '/en/about/' },
   services: { it: '/servizi/', en: '/en/services/' },
   projects: { it: '/progetti/', en: '/en/projects/' },
-  publications: { it: '/pubblicazioni/', en: '/en/publications/' },
-  articles: { it: '/articoli/', en: '/en/articles/' },
+  // "Divulgazione": articles and publications on one page (publications at #pubblicazioni).
+  articles: { it: '/divulgazione/', en: '/en/outreach/' },
   contact: { it: '/contatti/', en: '/en/contact/' },
 };
 
@@ -50,6 +49,11 @@ export function getRoutePath(key: RouteKey, locale: Locale): string {
 /** Paths of one section in every locale — handy for language-switcher alternates. */
 export function getRouteAlternates(key: RouteKey): Record<Locale, string> {
   return { ...routes[key] };
+}
+
+/** Anchor of the publications list inside the Divulgazione page. */
+export function getPublicationsPath(locale: Locale): string {
+  return `${routes.articles[locale]}#${locale === 'it' ? 'pubblicazioni' : 'publications'}`;
 }
 
 /** Page shown after the contact form is sent (Netlify Forms redirects here). */
