@@ -22,6 +22,16 @@ export const article = defineType({
     }),
     slugField(),
     defineField({
+      name: 'rubric',
+      title: 'Rubrica',
+      type: 'reference',
+      to: [{ type: 'rubric' }],
+      group: 'content',
+      description: 'In quale sezione della pagina Divulgazione compare l’articolo.',
+      options: { disableNew: true },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
       name: 'excerpt',
       title: 'Estratto',
       type: 'text',

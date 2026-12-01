@@ -74,6 +74,10 @@ interface UiStrings {
   articles: {
     /** Heading of the articles list inside the Divulgazione page. */
     list: string;
+    /** Shown in a rubric that has no articles yet. */
+    comingSoon: string;
+    /** In-page navigation of the Divulgazione page. */
+    onThisPage: string;
     publishedOn: string;
     by: string;
     author: string;
@@ -187,6 +191,8 @@ export const ui: Record<Locale, UiStrings> = {
     },
     articles: {
       list: 'Articoli',
+      comingSoon: 'Nuovi articoli in arrivo.',
+      onThisPage: 'In questa pagina',
       publishedOn: 'Pubblicato il',
       by: 'di',
       author: 'Autore',
@@ -306,6 +312,8 @@ export const ui: Record<Locale, UiStrings> = {
     },
     articles: {
       list: 'Articles',
+      comingSoon: 'New articles coming soon.',
+      onThisPage: 'On this page',
       publishedOn: 'Published on',
       by: 'by',
       author: 'Author',

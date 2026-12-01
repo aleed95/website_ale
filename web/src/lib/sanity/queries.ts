@@ -88,14 +88,23 @@ const projectCardFields = /* groq */ `
   summary,
   startDate,
   endDate,
+  client,
+  location,
   coverImage { ${imageFields} },
   "category": category->{ ${categoryFields} }
+`;
+
+const rubricFields = /* groq */ `
+  _id,
+  "title": select($language == "en" => title.en, title.it),
+  "slug": slug.current
 `;
 
 const articleCardFields = /* groq */ `
   _id,
   title,
   "slug": slug.current,
+  "rubric": rubric->{ ${rubricFields} },
   excerpt,
   publishedAt,
   coverImage { ${imageFields} },
@@ -305,6 +314,14 @@ export const CONTENT_URLS_QUERY = defineQuery(`
     language,
     "slug": slug.current,
     "updatedAt": _updatedAt
+  }
+`);
+
+/** Rubrics of the Divulgazione page, in display order. */
+export const RUBRICS_QUERY = defineQuery(`
+  *[_type == "rubric" && defined(slug.current)] | order(order asc){
+    ${rubricFields},
+    "intro": select($language == "en" => intro.en, intro.it)
   }
 `);
 

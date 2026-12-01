@@ -69,6 +69,12 @@ export const locations: NonNullable<PresentationPluginOptions['resolve']>['locat
       ],
     }),
   }),
+  rubric: defineLocations({
+    locations: [
+      { title: 'Divulgazione', href: href(sections.it.articles) },
+      { title: 'Outreach (EN)', href: href(sections.en.articles) },
+    ],
+  }),
   publication: defineLocations({
     locations: [
       { title: 'Divulgazione', href: href(sections.it.articles) },

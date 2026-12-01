@@ -1,21 +1,23 @@
 ---
 /**
- * "Divulgazione" / "Outreach": the articles first, then the publications (anchor
- * #pubblicazioni / #publications). The page header uses the "Articoli" texts of
- * "Testi delle sezioni"; the publications part uses the "Pubblicazioni" texts.
+ * "Divulgazione" / "Outreach": one section per rubric ("Sostenibilità in Corso",
+ * "Natura in Racconto", "Scienza in Chiaro"…) with its articles, then the publications
+ * (anchor #pubblicazioni / #publications). A short in-page index links the sections.
+ * The page header uses the "Divulgazione — inizio pagina" texts of "Testi delle sezioni".
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/ui/Container.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
-import EmptyState from '@/components/ui/EmptyState.astro';
+import Emphasis from '@/components/ui/Emphasis.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
 import ArticleCard from '@/components/content/ArticleCard.astro';
 import PublicationsList from '@/components/content/PublicationsList.astro';
 import { getRouteAlternates, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/ui';
+import { stripEmphasis } from '@/lib/emphasis';
 import { getSectionMeta } from '@/lib/sections';
 import { useSanity } from '@/lib/sanity/fetch';
-import { ARTICLES_QUERY, PUBLICATIONS_QUERY } from '@/lib/sanity/queries';
+import { ARTICLES_QUERY, PUBLICATIONS_QUERY, RUBRICS_QUERY } from '@/lib/sanity/queries';
 
 interface Props {
   locale: Locale;
@@ -24,13 +26,29 @@ interface Props {
 const { locale } = Astro.props;
 const strings = t(locale);
 const sanity = useSanity(Astro.locals);
-const [meta, publicationsMeta, articles, publications] = await Promise.all([
+const [meta, publicationsMeta, rubrics, articles, publications] = await Promise.all([
   getSectionMeta(sanity, 'articles', locale),
   getSectionMeta(sanity, 'publications', locale),
+  sanity.client.fetch(RUBRICS_QUERY, { language: locale }),
   sanity.client.fetch(ARTICLES_QUERY, { language: locale }),
   sanity.client.fetch(PUBLICATIONS_QUERY, { language: locale }),
 ]);
+
+const sections = rubrics.map((rubric) => ({
+  id: rubric.slug ?? rubric._id,
+  title: rubric.title ?? '',
+  intro: rubric.intro,
+  articles: articles.filter((article) => article.rubric?._id === rubric._id),
+}));
+// Articles without a rubric (should not happen: the field is required) are not lost.
+const loose = articles.filter((article) => !rubrics.some((rubric) => rubric._id === article.rubric?._id));
+if (loose.length > 0) sections.push({ id: 'altri-articoli', title: strings.articles.list, intro: null, articles: loose });
+
 const publicationsId = locale === 'it' ? 'pubblicazioni' : 'publications';
+const index = [
+  ...sections.map((section) => ({ href: `#${section.id}`, label: stripEmphasis(section.title) })),
+  ...(publications.length > 0 ? [{ href: `#${publicationsId}`, label: strings.nav.publications }] : []),
+];
 ---
 
 <BaseLayout
@@ -43,28 +61,51 @@ const publicationsId = locale === 'it' ? 'pubblicazioni' : 'publications';
 >
   <PageHeader title={meta.title} eyebrow={meta.eyebrow} intro={meta.intro} />
 
-  {articles.length === 0 && publications.length === 0 && <Container><EmptyState locale={locale} /></Container>}
-
   {
-    articles.length > 0 && (
-      <section class="section part" aria-labelledby="articles-title">
-        <Container>
-          <SectionHeading id="articles-title" label={strings.articles.list} />
-          <ul role="list" class="card-grid">
-            {articles.map((article) => (
+    index.length > 1 && (
+      <Container>
+        <nav class="page-index" aria-label={strings.articles.onThisPage}>
+          <ul role="list">
+            {index.map((item) => (
               <li>
-                <ArticleCard article={article} locale={locale} />
+                <a href={item.href}>{item.label}</a>
               </li>
             ))}
           </ul>
-        </Container>
-      </section>
+        </nav>
+      </Container>
     )
   }
 
   {
+    sections.map((section, i) => (
+      <section class:list={['section', 'part', { 'section--alt': i % 2 === 1 }]} id={section.id} aria-labelledby={`${section.id}-title`}>
+        <Container>
+          <div class="part-heading">
+            <h2 id={`${section.id}-title`}>
+              <Emphasis text={section.title} />
+            </h2>
+            {section.intro && <p class="part-intro">{section.intro}</p>}
+          </div>
+          {section.articles.length > 0 ? (
+            <ul role="list" class="card-grid">
+              {section.articles.map((article) => (
+                <li>
+                  <ArticleCard article={article} locale={locale} headingLevel="h3" />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="coming-soon">{strings.articles.comingSoon}</p>
+          )}
+        </Container>
+      </section>
+    ))
+  }
+
+  {
     publications.length > 0 && (
-      <section class="section section--alt part" id={publicationsId} aria-labelledby="publications-title">
+      <section class:list={['section', 'part', { 'section--alt': sections.length % 2 === 1 }]} id={publicationsId} aria-labelledby="publications-title">
         <Container>
           <SectionHeading id="publications-title" label={strings.nav.publications} title={publicationsMeta.title} />
           {publicationsMeta.intro && <p class="part-intro">{publicationsMeta.intro}</p>}
@@ -80,8 +121,51 @@ const publicationsId = locale === 'it' ? 'pubblicazioni' : 'publications';
     scroll-margin-top: var(--header-height);
   }
 
+  .part-heading {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-l);
+  }
+
+  .part-heading h2 {
+    font-size: var(--text-2xl);
+  }
+
   .part-intro {
     max-width: 40rem;
     margin-bottom: var(--space-l);
+  }
+
+  .part-heading .part-intro {
+    margin-bottom: 0;
+  }
+
+  .coming-soon {
+    color: var(--color-heading-alt);
+    font-style: italic;
+  }
+
+  /* In-page index: pill links to the rubrics and the publications. */
+  .page-index ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    padding-bottom: var(--space-l);
+  }
+
+  .page-index a {
+    display: inline-block;
+    padding: var(--space-3xs) var(--space-s);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-link);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .page-index a:hover,
+  .page-index a:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-heading);
   }
 </style>

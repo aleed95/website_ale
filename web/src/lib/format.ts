@@ -15,10 +15,19 @@ export function formatDate(value: string, locale: Locale, style: 'long' | 'month
   return new Intl.DateTimeFormat(localeTags[locale].lang, { ...options, timeZone: 'UTC' }).format(parseDate(value));
 }
 
-/** "marzo 2024 – in corso" / "March 2024 – June 2025". */
+/**
+ * "marzo 2024 – in corso", "maggio – giugno 2025" (same year), "marzo 2025" (same month),
+ * "settembre 2024 – giugno 2025".
+ */
 export function formatPeriod(start: string, end: string | null | undefined, locale: Locale, ongoing: string): string {
   const from = formatDate(start, locale, 'month');
-  return end ? `${from} – ${formatDate(end, locale, 'month')}` : `${from} – ${ongoing}`;
+  if (!end) return `${from} – ${ongoing}`;
+  if (end.slice(0, 7) === start.slice(0, 7)) return from;
+  if (end.slice(0, 4) === start.slice(0, 4)) {
+    const month = new Intl.DateTimeFormat(localeTags[locale].lang, { month: 'long', timeZone: 'UTC' }).format(parseDate(start));
+    return `${month} – ${formatDate(end, locale, 'month')}`;
+  }
+  return `${from} – ${formatDate(end, locale, 'month')}`;
 }
 
 /** "2019–2023" / "2021–oggi" for biography timelines. */

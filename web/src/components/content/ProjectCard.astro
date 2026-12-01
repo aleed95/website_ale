@@ -14,17 +14,24 @@ interface Props {
 }
 
 const { project, locale, headingLevel: Heading = 'h2' } = Astro.props;
+const strings = t(locale);
 const href = projectPath(locale, project.slug ?? '');
+const period = project.startDate ? formatPeriod(project.startDate, project.endDate, locale, strings.common.ongoing) : null;
+const details = [period, project.location].filter(Boolean).join(' · ');
 ---
 
 <article class="card">
   <div class="media"><SanityImage image={project.coverImage} aspectRatio={4 / 3} sizes="(min-width: 60rem) 33vw, (min-width: 40rem) 50vw, 100vw" alt="" edit={{ id: project._id, type: 'project', path: 'coverImage' }} /></div>
   <div class="body">
-    {project.category?.title && <p class="eyebrow">{project.category.title}</p>}
+    {
+      project.client ? (
+        <p class="eyebrow"><span class="visually-hidden">{strings.projects.client}: </span>{project.client}</p>
+      ) : (
+        project.category?.title && <p class="eyebrow">{project.category.title}</p>
+      )
+    }
     <Heading class="title"><a href={href}><Emphasis text={project.title} /></a></Heading>
-    {project.startDate && (
-      <p class="meta">{formatPeriod(project.startDate, project.endDate, locale, t(locale).common.ongoing)}</p>
-    )}
+    {details && <p class="meta">{details}</p>}
     <p>{project.summary}</p>
   </div>
 </article>

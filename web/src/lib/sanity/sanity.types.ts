@@ -431,6 +431,13 @@ export type Slug = {
   source?: string;
 };
 
+export type RubricReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "rubric";
+};
+
 export type AuthorReference = {
   _ref: string;
   _type: "reference";
@@ -454,6 +461,7 @@ export type Article = {
   language?: string;
   title: string;
   slug: Slug;
+  rubric: RubricReference;
   excerpt: string;
   body: BlockContent;
   coverImage: AccessibleImage;
@@ -477,6 +485,18 @@ export type Author = {
   name: string;
   image?: AccessibleImage;
   bio?: LocaleText;
+};
+
+export type Rubric = {
+  _id: string;
+  _type: "rubric";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title?: LocaleString;
+  slug: Slug;
+  intro?: LocaleText;
+  order?: number;
 };
 
 export type Project = {
@@ -670,10 +690,12 @@ export type AllSanitySchemaTypes =
   | InternationalizedArrayReferenceValue
   | Page
   | Slug
+  | RubricReference
   | AuthorReference
   | CategoryReference
   | Article
   | Author
+  | Rubric
   | Project
   | Category
   | Service
@@ -1249,7 +1271,7 @@ export type SERVICES_QUERY_RESULT = Array<{
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: PROJECTS_QUERY
-// Query: *[_type == "project" && language == $language && defined(slug.current)] | order(startDate desc){      _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current }  }
+// Query: *[_type == "project" && language == $language && defined(slug.current)] | order(startDate desc){      _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  client,  location,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current }  }
 export type PROJECTS_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -1257,6 +1279,8 @@ export type PROJECTS_QUERY_RESULT = Array<{
   summary: string;
   startDate: string;
   endDate: string | null;
+  client: string | null;
+  location: string | null;
   coverImage: {
     alt: string | null;
     caption: string | null;
@@ -1284,7 +1308,7 @@ export type PROJECTS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: PROJECT_PAGES_QUERY
-// Query: *[_type == "project" && language == $language && defined(slug.current)]{       _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },    body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },    gallery[]{      _key,      _type,      _type == "accessibleImage" => {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },      _type == "video" => {   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } }    },    client,    location,    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },      seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },      "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
+// Query: *[_type == "project" && language == $language && defined(slug.current)]{       _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  client,  location,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },    body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },    gallery[]{      _key,      _type,      _type == "accessibleImage" => {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },      _type == "video" => {   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } }    },    client,    location,    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },      seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },      "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
 export type PROJECT_PAGES_QUERY_RESULT = Array<{
   _id: string;
   title: string;
@@ -1292,6 +1316,8 @@ export type PROJECT_PAGES_QUERY_RESULT = Array<{
   summary: string;
   startDate: string;
   endDate: string | null;
+  client: string | null;
+  location: string | null;
   coverImage: {
     alt: string | null;
     caption: string | null;
@@ -1438,8 +1464,6 @@ export type PROJECT_PAGES_QUERY_RESULT = Array<{
         } | null;
       }
   > | null;
-  client: string | null;
-  location: string | null;
   relatedServices: Array<{
     _id: string;
     title: string;
@@ -1470,7 +1494,7 @@ export type PROJECT_PAGES_QUERY_RESULT = Array<{
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && language == $language && slug.current == $slug][0]{       _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },    body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },    gallery[]{      _key,      _type,      _type == "accessibleImage" => {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },      _type == "video" => {   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } }    },    client,    location,    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },      seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },      "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
+// Query: *[_type == "project" && language == $language && slug.current == $slug][0]{       _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  client,  location,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },    body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },    gallery[]{      _key,      _type,      _type == "accessibleImage" => {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },      _type == "video" => {   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } }    },    client,    location,    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },      seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },      "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -1478,6 +1502,8 @@ export type PROJECT_QUERY_RESULT = {
   summary: string;
   startDate: string;
   endDate: string | null;
+  client: string | null;
+  location: string | null;
   coverImage: {
     alt: string | null;
     caption: string | null;
@@ -1624,8 +1650,6 @@ export type PROJECT_QUERY_RESULT = {
         } | null;
       }
   > | null;
-  client: string | null;
-  location: string | null;
   relatedServices: Array<{
     _id: string;
     title: string;
@@ -1656,7 +1680,7 @@ export type PROJECT_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: HOME_PROJECTS_QUERY
-// Query: {  "title": *[_type == "homePage" && _id == "homePage-" + $language][0].projectsTitle,  "featured": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredProjects[]->{   _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current } },  "latest": *[_type == "project" && language == $language && defined(slug.current)]    | order(startDate desc)[0...3]{   _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current } }}
+// Query: {  "title": *[_type == "homePage" && _id == "homePage-" + $language][0].projectsTitle,  "featured": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredProjects[]->{   _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  client,  location,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current } },  "latest": *[_type == "project" && language == $language && defined(slug.current)]    | order(startDate desc)[0...3]{   _id,  title,  "slug": slug.current,  summary,  startDate,  endDate,  client,  location,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "category": category->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current } }}
 export type HOME_PROJECTS_QUERY_RESULT = {
   title: string | null;
   featured: Array<{
@@ -1666,6 +1690,8 @@ export type HOME_PROJECTS_QUERY_RESULT = {
     summary: string;
     startDate: string;
     endDate: string | null;
+    client: string | null;
+    location: string | null;
     coverImage: {
       alt: string | null;
       caption: string | null;
@@ -1697,6 +1723,8 @@ export type HOME_PROJECTS_QUERY_RESULT = {
     summary: string;
     startDate: string;
     endDate: string | null;
+    client: string | null;
+    location: string | null;
     coverImage: {
       alt: string | null;
       caption: string | null;
@@ -1725,11 +1753,16 @@ export type HOME_PROJECTS_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: ARTICLES_QUERY
-// Query: *[_type == "article" && language == $language && defined(slug.current)] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags  }
+// Query: *[_type == "article" && language == $language && defined(slug.current)] | order(publishedAt desc){      _id,  title,  "slug": slug.current,  "rubric": rubric->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags  }
 export type ARTICLES_QUERY_RESULT = Array<{
   _id: string;
   title: string;
   slug: string;
+  rubric: {
+    _id: string;
+    title: string | null;
+    slug: string;
+  };
   excerpt: string;
   publishedAt: string;
   coverImage: {
@@ -1760,11 +1793,16 @@ export type ARTICLES_QUERY_RESULT = Array<{
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: ARTICLE_PAGES_QUERY
-// Query: *[_type == "article" && language == $language && defined(slug.current)]{     _id,  title,  "slug": slug.current,  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags,  body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },  "author": author->{    name,    image {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },    "bio": select($language == "en" => bio.en, bio.it)  },    seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
+// Query: *[_type == "article" && language == $language && defined(slug.current)]{     _id,  title,  "slug": slug.current,  "rubric": rubric->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags,  body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },  "author": author->{    name,    image {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },    "bio": select($language == "en" => bio.en, bio.it)  },    seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
 export type ARTICLE_PAGES_QUERY_RESULT = Array<{
   _id: string;
   title: string;
   slug: string;
+  rubric: {
+    _id: string;
+    title: string | null;
+    slug: string;
+  };
   excerpt: string;
   publishedAt: string;
   coverImage: {
@@ -1909,11 +1947,16 @@ export type ARTICLE_PAGES_QUERY_RESULT = Array<{
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: ARTICLE_QUERY
-// Query: *[_type == "article" && language == $language && slug.current == $slug][0]{     _id,  title,  "slug": slug.current,  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags,  body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },  "author": author->{    name,    image {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },    "bio": select($language == "en" => bio.en, bio.it)  },    seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
+// Query: *[_type == "article" && language == $language && slug.current == $slug][0]{     _id,  title,  "slug": slug.current,  "rubric": rubric->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags,  body[]{   ...,  _type == "accessibleImage" => { _type, _key,   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  _type == "video" => { _type, _key,   source,  url,  title,  caption,  "file": file.asset->{ url, mimeType },  poster {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } } },  "author": author->{    name,    image {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },    "bio": select($language == "en" => bio.en, bio.it)  },    seo {    title,    description,    noIndex,    image { asset->{ _id, url, metadata { dimensions { width, height } } } }  },    "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{    "language": value->language,    "slug": value->slug.current  } }
 export type ARTICLE_QUERY_RESULT = {
   _id: string;
   title: string;
   slug: string;
+  rubric: {
+    _id: string;
+    title: string | null;
+    slug: string;
+  };
   excerpt: string;
   publishedAt: string;
   coverImage: {
@@ -2058,12 +2101,17 @@ export type ARTICLE_QUERY_RESULT = {
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: HOME_OUTREACH_QUERY
-// Query: {  "articles": *[_type == "article" && language == $language && defined(slug.current)]    | order(publishedAt desc)[0...3]{   _id,  title,  "slug": slug.current,  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags },  "featuredPublications": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredPublications[]->{   _id,  title,  publicationType,  authors,  publishedAt,  publisher,  citationDetails,  doi,  url,  "description": select($language == "en" => description.en, description.it),  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } },  "latestPublications": *[_type == "publication"] | order(publishedAt desc)[0...3]{   _id,  title,  publicationType,  authors,  publishedAt,  publisher,  citationDetails,  doi,  url,  "description": select($language == "en" => description.en, description.it),  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } }}
+// Query: {  "articles": *[_type == "article" && language == $language && defined(slug.current)]    | order(publishedAt desc)[0...3]{   _id,  title,  "slug": slug.current,  "rubric": rubric->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  excerpt,  publishedAt,  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } },  "categories": categories[]->{   _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current },  tags },  "featuredPublications": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredPublications[]->{   _id,  title,  publicationType,  authors,  publishedAt,  publisher,  citationDetails,  doi,  url,  "description": select($language == "en" => description.en, description.it),  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } },  "latestPublications": *[_type == "publication"] | order(publishedAt desc)[0...3]{   _id,  title,  publicationType,  authors,  publishedAt,  publisher,  citationDetails,  doi,  url,  "description": select($language == "en" => description.en, description.it),  coverImage {   alt,  caption,  credit,  crop,  hotspot,  asset->{ _id, url, metadata { lqip, dimensions { width, height } } } } }}
 export type HOME_OUTREACH_QUERY_RESULT = {
   articles: Array<{
     _id: string;
     title: string;
     slug: string;
+    rubric: {
+      _id: string;
+      title: string | null;
+      slug: string;
+    };
     excerpt: string;
     publishedAt: string;
     coverImage: {
@@ -2184,6 +2232,16 @@ export type CONTENT_URLS_QUERY_RESULT = Array<
       updatedAt: string;
     }
 >;
+
+// Source: ../web/src/lib/sanity/queries.ts
+// Variable: RUBRICS_QUERY
+// Query: *[_type == "rubric" && defined(slug.current)] | order(order asc){      _id,  "title": select($language == "en" => title.en, title.it),  "slug": slug.current,    "intro": select($language == "en" => intro.en, intro.it)  }
+export type RUBRICS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: string;
+  intro: string | null;
+}>;
 
 // Source: ../web/src/lib/sanity/queries.ts
 // Variable: PUBLICATIONS_QUERY
@@ -2337,15 +2395,16 @@ declare global {
     '\n  *[_type == "service" && language == $language && defined(slug.current)]\n    | order(order asc, title asc){ \n  _id,\n  title,\n  audience,\n  "slug": slug.current,\n  summary,\n  image { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n': HOME_SERVICES_QUERY_RESULT;
     '\n  *[_type == "biography" && _id == "biography-" + $language][0]{\n    title,\n    introduction,\n    profileImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n    education[]{ _key, title, organization, location, startYear, endYear, description },\n    experience[]{ _key, title, organization, location, startYear, endYear, description },\n    skills[]{ _key, title, items },\n    qualifications[]{ _key, title, issuer, year, url },\n    \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n\n  }\n': BIOGRAPHY_QUERY_RESULT;
     '\n  *[_type == "service" && language == $language && defined(slug.current)] | order(order asc, title asc){\n    \n  _id,\n  title,\n  audience,\n  "slug": slug.current,\n  summary,\n  image { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n,\n    description[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n    "relatedProjects": *[_type == "project" && language == $language && defined(slug.current) && references(^._id)]\n      | order(startDate desc){ _id, title, "slug": slug.current }\n  }\n': SERVICES_QUERY_RESULT;
-    '\n  *[_type == "project" && language == $language && defined(slug.current)] | order(startDate desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n\n  }\n': PROJECTS_QUERY_RESULT;
-    '\n  *[_type == "project" && language == $language && defined(slug.current)]{ \n    \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n,\n    body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n    gallery[]{\n      _key,\n      _type,\n      _type == "accessibleImage" => { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n      _type == "video" => { \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n    },\n    client,\n    location,\n    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },\n    \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': PROJECT_PAGES_QUERY_RESULT;
-    '\n  *[_type == "project" && language == $language && slug.current == $slug][0]{ \n    \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n,\n    body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n    gallery[]{\n      _key,\n      _type,\n      _type == "accessibleImage" => { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n      _type == "video" => { \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n    },\n    client,\n    location,\n    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },\n    \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': PROJECT_QUERY_RESULT;
-    '{\n  "title": *[_type == "homePage" && _id == "homePage-" + $language][0].projectsTitle,\n  "featured": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredProjects[]->{ \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n },\n  "latest": *[_type == "project" && language == $language && defined(slug.current)]\n    | order(startDate desc)[0...3]{ \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n }\n}': HOME_PROJECTS_QUERY_RESULT;
-    '\n  *[_type == "article" && language == $language && defined(slug.current)] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n\n  }\n': ARTICLES_QUERY_RESULT;
-    '\n  *[_type == "article" && language == $language && defined(slug.current)]{ \n  \n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n,\n  body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n  "author": author->{\n    name,\n    image { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    "bio": select($language == "en" => bio.en, bio.it)\n  },\n  \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': ARTICLE_PAGES_QUERY_RESULT;
-    '\n  *[_type == "article" && language == $language && slug.current == $slug][0]{ \n  \n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n,\n  body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n  "author": author->{\n    name,\n    image { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    "bio": select($language == "en" => bio.en, bio.it)\n  },\n  \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': ARTICLE_QUERY_RESULT;
-    '{\n  "articles": *[_type == "article" && language == $language && defined(slug.current)]\n    | order(publishedAt desc)[0...3]{ \n  _id,\n  title,\n  "slug": slug.current,\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n },\n  "featuredPublications": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredPublications[]->{ \n  _id,\n  title,\n  publicationType,\n  authors,\n  publishedAt,\n  publisher,\n  citationDetails,\n  doi,\n  url,\n  "description": select($language == "en" => description.en, description.it),\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n },\n  "latestPublications": *[_type == "publication"] | order(publishedAt desc)[0...3]{ \n  _id,\n  title,\n  publicationType,\n  authors,\n  publishedAt,\n  publisher,\n  citationDetails,\n  doi,\n  url,\n  "description": select($language == "en" => description.en, description.it),\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n}': HOME_OUTREACH_QUERY_RESULT;
+    '\n  *[_type == "project" && language == $language && defined(slug.current)] | order(startDate desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  client,\n  location,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n\n  }\n': PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "project" && language == $language && defined(slug.current)]{ \n    \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  client,\n  location,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n,\n    body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n    gallery[]{\n      _key,\n      _type,\n      _type == "accessibleImage" => { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n      _type == "video" => { \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n    },\n    client,\n    location,\n    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },\n    \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': PROJECT_PAGES_QUERY_RESULT;
+    '\n  *[_type == "project" && language == $language && slug.current == $slug][0]{ \n    \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  client,\n  location,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n,\n    body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n    gallery[]{\n      _key,\n      _type,\n      _type == "accessibleImage" => { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n      _type == "video" => { \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n    },\n    client,\n    location,\n    "relatedServices": relatedServices[]->{ _id, title, "slug": slug.current },\n    \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': PROJECT_QUERY_RESULT;
+    '{\n  "title": *[_type == "homePage" && _id == "homePage-" + $language][0].projectsTitle,\n  "featured": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredProjects[]->{ \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  client,\n  location,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n },\n  "latest": *[_type == "project" && language == $language && defined(slug.current)]\n    | order(startDate desc)[0...3]{ \n  _id,\n  title,\n  "slug": slug.current,\n  summary,\n  startDate,\n  endDate,\n  client,\n  location,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "category": category->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n }\n }\n}': HOME_PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "article" && language == $language && defined(slug.current)] | order(publishedAt desc){\n    \n  _id,\n  title,\n  "slug": slug.current,\n  "rubric": rubric->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n\n  }\n': ARTICLES_QUERY_RESULT;
+    '\n  *[_type == "article" && language == $language && defined(slug.current)]{ \n  \n  _id,\n  title,\n  "slug": slug.current,\n  "rubric": rubric->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n,\n  body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n  "author": author->{\n    name,\n    image { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    "bio": select($language == "en" => bio.en, bio.it)\n  },\n  \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': ARTICLE_PAGES_QUERY_RESULT;
+    '\n  *[_type == "article" && language == $language && slug.current == $slug][0]{ \n  \n  _id,\n  title,\n  "slug": slug.current,\n  "rubric": rubric->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n,\n  body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n  "author": author->{\n    name,\n    image { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n    "bio": select($language == "en" => bio.en, bio.it)\n  },\n  \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n  \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n }\n': ARTICLE_QUERY_RESULT;
+    '{\n  "articles": *[_type == "article" && language == $language && defined(slug.current)]\n    | order(publishedAt desc)[0...3]{ \n  _id,\n  title,\n  "slug": slug.current,\n  "rubric": rubric->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  excerpt,\n  publishedAt,\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  "categories": categories[]->{ \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n },\n  tags\n },\n  "featuredPublications": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredPublications[]->{ \n  _id,\n  title,\n  publicationType,\n  authors,\n  publishedAt,\n  publisher,\n  citationDetails,\n  doi,\n  url,\n  "description": select($language == "en" => description.en, description.it),\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n },\n  "latestPublications": *[_type == "publication"] | order(publishedAt desc)[0...3]{ \n  _id,\n  title,\n  publicationType,\n  authors,\n  publishedAt,\n  publisher,\n  citationDetails,\n  doi,\n  url,\n  "description": select($language == "en" => description.en, description.it),\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n}': HOME_OUTREACH_QUERY_RESULT;
     '\n  *[_type in ["article", "project"] && defined(slug.current) && defined(language)] | order(_updatedAt desc){\n    _type,\n    language,\n    "slug": slug.current,\n    "updatedAt": _updatedAt\n  }\n': CONTENT_URLS_QUERY_RESULT;
+    '\n  *[_type == "rubric" && defined(slug.current)] | order(order asc){\n    \n  _id,\n  "title": select($language == "en" => title.en, title.it),\n  "slug": slug.current\n,\n    "intro": select($language == "en" => intro.en, intro.it)\n  }\n': RUBRICS_QUERY_RESULT;
     '\n  *[_type == "publication"] | order(publishedAt desc){ \n  _id,\n  title,\n  publicationType,\n  authors,\n  publishedAt,\n  publisher,\n  citationDetails,\n  doi,\n  url,\n  "description": select($language == "en" => description.en, description.it),\n  coverImage { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n': PUBLICATIONS_QUERY_RESULT;
     '\n  *[_type == "page" && language == $language && defined(slug.current)]{\n    _id,\n    title,\n    "slug": slug.current,\n    body[]{ \n  ...,\n  _type == "accessibleImage" => { _type, _key, \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n },\n  _type == "video" => { _type, _key, \n  source,\n  url,\n  title,\n  caption,\n  "file": file.asset->{ url, mimeType },\n  poster { \n  alt,\n  caption,\n  credit,\n  crop,\n  hotspot,\n  asset->{ _id, url, metadata { lqip, dimensions { width, height } } }\n }\n }\n },\n    \n  seo {\n    title,\n    description,\n    noIndex,\n    image { asset->{ _id, url, metadata { dimensions { width, height } } } }\n  }\n,\n    \n  "translations": *[_type == "translation.metadata" && references(^._id)][0].translations[]{\n    "language": value->language,\n    "slug": value->slug.current\n  }\n\n  }\n': PAGE_PAGES_QUERY_RESULT;
   }

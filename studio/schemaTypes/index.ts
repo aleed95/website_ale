@@ -19,6 +19,7 @@ import { navigation } from './documents/navigation';
 import { page } from './documents/page';
 import { project } from './documents/project';
 import { publication } from './documents/publication';
+import { rubric } from './documents/rubric';
 import { sectionPages } from './documents/sectionPages';
 import { service } from './documents/service';
 import { siteSettings } from './documents/siteSettings';
@@ -33,6 +34,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   service,
   project,
   article,
+  rubric,
   publication,
   category,
   author,
