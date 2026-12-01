@@ -47,6 +47,7 @@ interface UiStrings {
     allArticles: string;
     selectedPublications: string;
     allPublications: string;
+    allOutreach: string;
   };
   about: {
     education: string;
@@ -160,6 +161,7 @@ export const ui: Record<Locale, UiStrings> = {
       allArticles: 'Tutti gli articoli',
       selectedPublications: 'Pubblicazioni',
       allPublications: 'Tutte le pubblicazioni',
+      allOutreach: 'Tutta la divulgazione',
     },
     about: {
       education: 'Formazione',
@@ -278,6 +280,7 @@ export const ui: Record<Locale, UiStrings> = {
       allArticles: 'All articles',
       selectedPublications: 'Publications',
       allPublications: 'All publications',
+      allOutreach: 'All outreach',
     },
     about: {
       education: 'Education',

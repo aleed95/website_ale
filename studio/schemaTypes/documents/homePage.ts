@@ -81,10 +81,10 @@ export const homePage = defineType({
     }),
     defineField({
       name: 'articlesTitle',
-      title: 'Articoli — titolo grande',
+      title: 'Divulgazione — titolo grande',
       type: 'string',
       group: 'sections',
-      description: `Facoltativo. Sopra compare la scritta piccola «Articoli». Es.: "Dal *quaderno* di campo". ${emphasisHint}`,
+      description: `Facoltativo. Sopra compare la scritta piccola «Divulgazione»; sotto, gli ultimi articoli e le pubblicazioni. Es.: "Storie di *natura* e di scienza". ${emphasisHint}`,
     }),
     defineField({
       name: 'featuredProjects',
@@ -112,6 +112,8 @@ export const homePage = defineType({
       title: 'Pubblicazioni — titolo grande',
       type: 'string',
       group: 'sections',
+      // No longer shown: articles and publications are one "Divulgazione" block.
+      hidden: true,
       description: `Facoltativo. Sopra compare la scritta piccola «Pubblicazioni». Es.: "Ricerca e *divulgazione*". ${emphasisHint}`,
     }),
     defineField({
@@ -119,6 +121,7 @@ export const homePage = defineType({
       title: 'Pubblicazioni in evidenza',
       type: 'array',
       group: 'sections',
+      description: 'Facoltativo. Compaiono in home nel blocco Divulgazione, sotto gli articoli. Se lo lasci vuoto, compaiono le ultime tre. Le modifiche vanno online da sole.',
       of: [{ type: 'reference', to: [{ type: 'publication' }] }],
       validation: (rule) => rule.max(4).unique(),
     }),

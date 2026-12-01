@@ -3,16 +3,14 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/ui/Container.astro';
 import Button from '@/components/ui/Button.astro';
 import Emphasis from '@/components/ui/Emphasis.astro';
-import SectionHeading from '@/components/ui/SectionHeading.astro';
 import SanityImage from '@/components/content/SanityImage.astro';
 import HomeProjects from '@/components/content/HomeProjects.astro';
 import HomeServices from '@/components/content/HomeServices.astro';
-import LatestArticles from '@/components/content/LatestArticles.astro';
-import PublicationItem from '@/components/content/PublicationItem.astro';
+import HomeOutreach from '@/components/content/HomeOutreach.astro';
 import Pictogram from '@/assets/brand/pittogramma-verde-arancio.svg';
 import PictogramLight from '@/assets/brand/pittogramma-beige-arancio.svg';
 import Figure from '@/components/content/Figure.astro';
-import { getPublicationsPath, getRouteAlternates, getRoutePath, type Locale } from '@/i18n/config';
+import { getRouteAlternates, getRoutePath, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/ui';
 import { buildSeo } from '@/lib/seo';
 import { useSanity } from '@/lib/sanity/fetch';
@@ -39,7 +37,6 @@ const seo = buildSeo({
   image: page?.heroImage,
   settings,
 });
-const featuredPublications = (page?.featuredPublications ?? []).filter((p) => p !== null);
 const contactLabel = page?.ctaLabel || strings.nav.contact;
 const servicesPath = getRoutePath('services', locale);
 const pillars = page?.pillars ?? [];
@@ -203,35 +200,13 @@ const manifesto = page?.manifesto?.quote ? page.manifesto : null;
     )
   }
 
-  {/* ── Latest articles: server island, so new articles appear without a deploy.
-       In the Studio preview it renders inline, with drafts. ─────────────────── */}
+  {/* ── Divulgazione (latest articles + publications): server island, so new content
+       appears without a deploy. In the Studio preview it renders inline, with drafts. ── */}
   {
     sanity.preview ? (
-      <LatestArticles locale={locale} title={page?.articlesTitle} />
+      <HomeOutreach locale={locale} title={page?.articlesTitle} />
     ) : (
-      <LatestArticles server:defer locale={locale} title={page?.articlesTitle} />
-    )
-  }
-
-  {/* ── Selected publications ─────────────────────────────────────── */}
-  {
-    featuredPublications.length > 0 && (
-      <section class="section" aria-labelledby="publications-title">
-        <Container>
-          <SectionHeading
-            id="publications-title"
-            label={strings.nav.publications}
-            title={page?.publicationsTitle}
-            href={getPublicationsPath(locale)}
-            linkLabel={strings.home.allPublications}
-          />
-          <div class="publications">
-            {featuredPublications.map((publication) => (
-              <PublicationItem publication={publication} locale={locale} />
-            ))}
-          </div>
-        </Container>
-      </section>
+      <HomeOutreach server:defer locale={locale} title={page?.articlesTitle} />
     )
   }
 
@@ -579,10 +554,6 @@ const manifesto = page?.manifesto?.quote ? page.manifesto : null;
   }
 
   /* Publications ---------------------------------------------------------- */
-  .publications {
-    max-width: 52rem;
-  }
-
   /* Call to action -------------------------------------------------------- */
   .cta {
     position: relative;

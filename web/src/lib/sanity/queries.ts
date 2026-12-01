@@ -177,8 +177,6 @@ export const HOME_QUERY = defineQuery(`{
     servicesTitle,
     projectsTitle,
     articlesTitle,
-    publicationsTitle,
-    "featuredPublications": featuredPublications[]->{ ${publicationFields} },
     ctaTitle,
     ctaText,
     ctaLabel,
@@ -291,11 +289,13 @@ export const ARTICLE_QUERY = defineQuery(`
   *[_type == "article" && language == $language && slug.current == $slug][0]{ ${articlePageFields} }
 `);
 
-/** Latest articles for the home-page server island. */
-export const LATEST_ARTICLES_QUERY = defineQuery(`
-  *[_type == "article" && language == $language && defined(slug.current)]
-    | order(publishedAt desc)[0...3]{ ${articleCardFields} }
-`);
+/** Home "Divulgazione" island: latest articles and featured (else latest) publications. */
+export const HOME_OUTREACH_QUERY = defineQuery(`{
+  "articles": *[_type == "article" && language == $language && defined(slug.current)]
+    | order(publishedAt desc)[0...3]{ ${articleCardFields} },
+  "featuredPublications": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredPublications[]->{ ${publicationFields} },
+  "latestPublications": *[_type == "publication"] | order(publishedAt desc)[0...3]{ ${publicationFields} }
+}`);
 
 /** Every published article and project URL, for the dynamic sitemap. */
 export const CONTENT_URLS_QUERY = defineQuery(`
