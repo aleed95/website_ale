@@ -8,6 +8,7 @@ export const publicationTypes = [
   { title: 'Report tecnico', value: 'report' },
   { title: 'Articolo divulgativo', value: 'popular' },
   { title: 'Atti di convegno', value: 'proceedings' },
+  { title: 'Tesi di laurea', value: 'thesis' },
   { title: 'Altro', value: 'other' },
 ] as const;
 

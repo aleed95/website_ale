@@ -6,8 +6,11 @@
  */
 import type { Locale, RouteKey } from './config';
 
+type PublicationType = 'paper' | 'book' | 'chapter' | 'report' | 'popular' | 'proceedings' | 'thesis' | 'other';
+
 interface UiStrings {
-  nav: Record<RouteKey, string>;
+  /** Section names; "publications" is now a part of the Divulgazione page. */
+  nav: Record<RouteKey | 'publications', string>;
   a11y: {
     skipToContent: string;
     mainNavigation: string;
@@ -42,6 +45,8 @@ interface UiStrings {
     allProjects: string;
     latestArticles: string;
     allArticles: string;
+    selectedPublications: string;
+    allPublications: string;
     allOutreach: string;
   };
   about: {
@@ -79,6 +84,12 @@ interface UiStrings {
     categories: string;
     tags: string;
   };
+  publications: {
+    types: Record<PublicationType, string>;
+    authors: string;
+    doi: string;
+    link: string;
+  };
   contact: {
     email: string;
     phone: string;
@@ -114,6 +125,7 @@ export const ui: Record<Locale, UiStrings> = {
       about: 'Chi sono',
       services: 'Servizi',
       projects: 'Progetti',
+      publications: 'Pubblicazioni',
       articles: 'Divulgazione',
       contact: 'Contatti',
     },
@@ -151,6 +163,8 @@ export const ui: Record<Locale, UiStrings> = {
       allProjects: 'Tutti i progetti',
       latestArticles: 'Ultimi articoli',
       allArticles: 'Tutti gli articoli',
+      selectedPublications: 'Pubblicazioni',
+      allPublications: 'Tutte le pubblicazioni',
       allOutreach: 'Tutta la divulgazione',
     },
     about: {
@@ -185,6 +199,21 @@ export const ui: Record<Locale, UiStrings> = {
       categories: 'Categorie',
       tags: 'Tag',
     },
+    publications: {
+      types: {
+        paper: 'Articolo scientifico',
+        book: 'Libro',
+        chapter: 'Capitolo di libro',
+        report: 'Report tecnico',
+        popular: 'Articolo divulgativo',
+        proceedings: 'Atti di convegno',
+        thesis: 'Tesi di laurea',
+        other: 'Altro',
+      },
+      authors: 'Autori',
+      doi: 'DOI',
+      link: 'Leggi la pubblicazione',
+    },
     contact: {
       email: 'Email',
       phone: 'Telefono',
@@ -218,6 +247,7 @@ export const ui: Record<Locale, UiStrings> = {
       about: 'About',
       services: 'Services',
       projects: 'Projects',
+      publications: 'Publications',
       articles: 'Outreach',
       contact: 'Contact',
     },
@@ -255,6 +285,8 @@ export const ui: Record<Locale, UiStrings> = {
       allProjects: 'All projects',
       latestArticles: 'Latest articles',
       allArticles: 'All articles',
+      selectedPublications: 'Publications',
+      allPublications: 'All publications',
       allOutreach: 'All outreach',
     },
     about: {
@@ -288,6 +320,21 @@ export const ui: Record<Locale, UiStrings> = {
       author: 'Author',
       categories: 'Categories',
       tags: 'Tags',
+    },
+    publications: {
+      types: {
+        paper: 'Scientific paper',
+        book: 'Book',
+        chapter: 'Book chapter',
+        report: 'Technical report',
+        popular: 'Popular article',
+        proceedings: 'Conference proceedings',
+        thesis: 'Degree thesis',
+        other: 'Other',
+      },
+      authors: 'Authors',
+      doi: 'DOI',
+      link: 'Read the publication',
     },
     contact: {
       email: 'Email',

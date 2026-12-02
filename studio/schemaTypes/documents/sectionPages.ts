@@ -23,9 +23,9 @@ export const sectionPages = defineType({
     defineField({
       name: 'publications',
       title: 'Divulgazione — parte delle pubblicazioni',
+      description: 'Titolo grande e introduzione della parte con le pubblicazioni, sotto gli articoli.',
       type: 'sectionIntro',
-      // Publications were dropped from the site (December 2026): kept only so old data does not warn.
-      hidden: true,
+      validation: (rule) => rule.required(),
     }),
     defineField({ name: 'contact', title: 'Contatti', type: 'sectionIntro', validation: (rule) => rule.required() }),
     defineField({

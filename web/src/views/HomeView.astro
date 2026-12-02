@@ -200,7 +200,7 @@ const manifesto = page?.manifesto?.quote ? page.manifesto : null;
     )
   }
 
-  {/* ── Divulgazione (latest articles): server island, so new content
+  {/* ── Divulgazione (latest articles + publications): server island, so new content
        appears without a deploy. In the Studio preview it renders inline, with drafts. ── */}
   {
     sanity.preview ? (
@@ -553,6 +553,7 @@ const manifesto = page?.manifesto?.quote ? page.manifesto : null;
     text-transform: uppercase;
   }
 
+  /* Publications ---------------------------------------------------------- */
   /* Call to action -------------------------------------------------------- */
   .cta {
     position: relative;

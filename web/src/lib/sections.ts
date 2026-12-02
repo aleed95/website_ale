@@ -4,7 +4,7 @@ import type { SanityContext } from './sanity/fetch';
 import { differsFromLabel } from './emphasis';
 import { buildSeo, type PageSeo } from './seo';
 
-export type SectionKey = 'services' | 'projects' | 'articles' | 'contact';
+export type SectionKey = 'services' | 'projects' | 'publications' | 'articles' | 'contact';
 
 /** Heading, intro and SEO of a listing page, from "Testi delle sezioni" with UI fallbacks. */
 export async function getSectionMeta(

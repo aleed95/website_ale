@@ -1,21 +1,23 @@
 ---
 /**
  * "Divulgazione" / "Outreach": one section per rubric ("Sostenibilità in Corso",
- * "Natura in Racconto", "Scienza in Chiaro"…) with its articles. A short in-page index
- * links the sections.
+ * "Natura in Racconto", "Scienza in Chiaro"…) with its articles, then the publications
+ * (anchor #pubblicazioni / #publications). A short in-page index links the sections.
  * The page header uses the "Divulgazione — inizio pagina" texts of "Testi delle sezioni".
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Container from '@/components/ui/Container.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import Emphasis from '@/components/ui/Emphasis.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
 import ArticleCard from '@/components/content/ArticleCard.astro';
+import PublicationsList from '@/components/content/PublicationsList.astro';
 import { getRouteAlternates, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/ui';
 import { stripEmphasis } from '@/lib/emphasis';
 import { getSectionMeta } from '@/lib/sections';
 import { useSanity } from '@/lib/sanity/fetch';
-import { ARTICLES_QUERY, RUBRICS_QUERY } from '@/lib/sanity/queries';
+import { ARTICLES_QUERY, PUBLICATIONS_QUERY, RUBRICS_QUERY } from '@/lib/sanity/queries';
 
 interface Props {
   locale: Locale;
@@ -24,10 +26,12 @@ interface Props {
 const { locale } = Astro.props;
 const strings = t(locale);
 const sanity = useSanity(Astro.locals);
-const [meta, rubrics, articles] = await Promise.all([
+const [meta, publicationsMeta, rubrics, articles, publications] = await Promise.all([
   getSectionMeta(sanity, 'articles', locale),
+  getSectionMeta(sanity, 'publications', locale),
   sanity.client.fetch(RUBRICS_QUERY, { language: locale }),
   sanity.client.fetch(ARTICLES_QUERY, { language: locale }),
+  sanity.client.fetch(PUBLICATIONS_QUERY, { language: locale }),
 ]);
 
 const sections = rubrics.map((rubric) => ({
@@ -40,7 +44,11 @@ const sections = rubrics.map((rubric) => ({
 const loose = articles.filter((article) => !rubrics.some((rubric) => rubric._id === article.rubric?._id));
 if (loose.length > 0) sections.push({ id: 'altri-articoli', title: strings.articles.list, intro: null, articles: loose });
 
-const index = sections.map((section) => ({ href: `#${section.id}`, label: stripEmphasis(section.title) }));
+const publicationsId = locale === 'it' ? 'pubblicazioni' : 'publications';
+const index = [
+  ...sections.map((section) => ({ href: `#${section.id}`, label: stripEmphasis(section.title) })),
+  ...(publications.length > 0 ? [{ href: `#${publicationsId}`, label: strings.nav.publications }] : []),
+];
 ---
 
 <BaseLayout
@@ -95,6 +103,17 @@ const index = sections.map((section) => ({ href: `#${section.id}`, label: stripE
     ))
   }
 
+  {
+    publications.length > 0 && (
+      <section class:list={['section', 'part', { 'section--alt': sections.length % 2 === 1 }]} id={publicationsId} aria-labelledby="publications-title">
+        <Container>
+          <SectionHeading id="publications-title" label={strings.nav.publications} title={publicationsMeta.title} />
+          {publicationsMeta.intro && <p class="part-intro">{publicationsMeta.intro}</p>}
+          <PublicationsList publications={publications} locale={locale} />
+        </Container>
+      </section>
+    )
+  }
 </BaseLayout>
 
 <style>
@@ -114,6 +133,11 @@ const index = sections.map((section) => ({ href: `#${section.id}`, label: stripE
 
   .part-intro {
     max-width: 40rem;
+    margin-bottom: var(--space-l);
+  }
+
+  .part-heading .part-intro {
+    margin-bottom: 0;
   }
 
   .coming-soon {
@@ -121,7 +145,7 @@ const index = sections.map((section) => ({ href: `#${section.id}`, label: stripE
     font-style: italic;
   }
 
-  /* In-page index: pill links to the rubrics. */
+  /* In-page index: pill links to the rubrics and the publications. */
   .page-index ul {
     display: flex;
     flex-wrap: wrap;

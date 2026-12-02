@@ -22,7 +22,7 @@
 # ── Redirects ────────────────────────────────────────────────────────────────
 
 # Easy-to-remember entry to the content editor (Sanity Studio).
-# Old section URLs: "Articoli" became "Divulgazione"; "Pubblicazioni" was removed.
+# Old section URLs: articles and publications were merged into "Divulgazione".
 [[redirects]]
   from = "/articoli/*"
   to = "/divulgazione/:splat"
@@ -30,7 +30,7 @@
 
 [[redirects]]
   from = "/pubblicazioni/"
-  to = "/divulgazione/"
+  to = "/divulgazione/#pubblicazioni"
   status = 301
 
 [[redirects]]
@@ -40,7 +40,7 @@
 
 [[redirects]]
   from = "/en/publications/"
-  to = "/en/outreach/"
+  to = "/en/outreach/#publications"
   status = 301
 
 [[redirects]]

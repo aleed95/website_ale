@@ -112,6 +112,20 @@ const articleCardFields = /* groq */ `
   tags
 `;
 
+const publicationFields = /* groq */ `
+  _id,
+  title,
+  publicationType,
+  authors,
+  publishedAt,
+  publisher,
+  citationDetails,
+  doi,
+  url,
+  "description": select($language == "en" => description.en, description.it),
+  coverImage { ${imageFields} }
+`;
+
 const sectionIntroFields = /* groq */ `{ title, intro, ${seoFields} }`;
 
 // ─── Global ──────────────────────────────────────────────────────────────────
@@ -148,6 +162,7 @@ export const SECTION_PAGES_QUERY = defineQuery(`
   *[_type == "sectionPages" && _id == "sectionPages-" + $language][0]{
     services ${sectionIntroFields},
     projects ${sectionIntroFields},
+    publications ${sectionIntroFields},
     articles ${sectionIntroFields},
     contact ${sectionIntroFields},
     contactForm { formTitle, thanksTitle, thanksText }
@@ -284,10 +299,12 @@ export const ARTICLE_QUERY = defineQuery(`
   *[_type == "article" && language == $language && slug.current == $slug][0]{ ${articlePageFields} }
 `);
 
-/** Home "Divulgazione" island: the latest articles. */
+/** Home "Divulgazione" island: latest articles and featured (else latest) publications. */
 export const HOME_OUTREACH_QUERY = defineQuery(`{
   "articles": *[_type == "article" && language == $language && defined(slug.current)]
-    | order(publishedAt desc)[0...3]{ ${articleCardFields} }
+    | order(publishedAt desc)[0...3]{ ${articleCardFields} },
+  "featuredPublications": *[_type == "homePage" && _id == "homePage-" + $language][0].featuredPublications[]->{ ${publicationFields} },
+  "latestPublications": *[_type == "publication"] | order(publishedAt desc)[0...3]{ ${publicationFields} }
 }`);
 
 /** Every published article and project URL, for the dynamic sitemap. */
@@ -306,6 +323,12 @@ export const RUBRICS_QUERY = defineQuery(`
     ${rubricFields},
     "intro": select($language == "en" => intro.en, intro.it)
   }
+`);
+
+// ─── Publications ────────────────────────────────────────────────────────────
+
+export const PUBLICATIONS_QUERY = defineQuery(`
+  *[_type == "publication"] | order(publishedAt desc){ ${publicationFields} }
 `);
 
 // ─── Generic pages (privacy policy…) ─────────────────────────────────────────
