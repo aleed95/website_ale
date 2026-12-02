@@ -1,4 +1,3 @@
-import { BookIcon } from '@sanity/icons/Book';
 import { BulbOutlineIcon } from '@sanity/icons/BulbOutline';
 import { CaseIcon } from '@sanity/icons/Case';
 import { CogIcon } from '@sanity/icons/Cog';
@@ -96,7 +95,6 @@ export const structure: StructureResolver = (S) =>
       translatedList(S, 'project', 'Progetti', ImagesIcon, { field: 'startDate', direction: 'desc' }),
       translatedList(S, 'article', 'Articoli', DocumentTextIcon, { field: 'publishedAt', direction: 'desc' }),
       S.documentTypeListItem('rubric').title('Rubriche della Divulgazione').icon(BulbOutlineIcon),
-      S.documentTypeListItem('publication').title('Pubblicazioni').icon(BookIcon),
       S.divider(),
       S.documentTypeListItem('category').title('Categorie').icon(TagIcon),
       S.documentTypeListItem('author').title('Autori').icon(UsersIcon),

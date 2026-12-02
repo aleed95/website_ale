@@ -75,12 +75,6 @@ export const locations: NonNullable<PresentationPluginOptions['resolve']>['locat
       { title: 'Outreach (EN)', href: href(sections.en.articles) },
     ],
   }),
-  publication: defineLocations({
-    locations: [
-      { title: 'Divulgazione', href: href(sections.it.articles) },
-      { title: 'Outreach (EN)', href: href(sections.en.articles) },
-    ],
-  }),
   siteSettings: defineLocations({ locations: [{ title: 'Tutte le pagine (footer, contatti)', href: href('/') }] }),
   navigation: defineLocations({ locations: [{ title: 'Tutte le pagine (menu e footer)', href: href('/') }] }),
 };

@@ -47,7 +47,7 @@ export function RequestPublishTool() {
         </Heading>
         <Stack gap={3}>
           <Text>
-            <strong>Articoli, pubblicazioni, progetti e servizi</strong> vanno online da soli: pochi minuti dopo «Publish» sono sul sito,
+            <strong>Articoli, progetti e servizi</strong> vanno online da soli: pochi minuti dopo «Publish» sono sul sito,
             anche in home.
           </Text>
           <Text>

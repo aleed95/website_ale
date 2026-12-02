@@ -1,15 +1,13 @@
 ---
 /**
- * "Divulgazione" block of the home page: the latest articles, then the publications
- * chosen in the Home document (or the latest three). Used as a server island
+ * "Divulgazione" block of the home page: the latest articles. Used as a server island
  * (`server:defer`): the home page stays static, while this block is rendered on demand
- * (CDN-cached for 5 minutes) so new articles and publications appear without a deploy.
+ * (CDN-cached for 5 minutes) so new articles appear without a deploy.
  */
 import Container from '@/components/ui/Container.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
 import ArticleCard from './ArticleCard.astro';
-import PublicationItem from './PublicationItem.astro';
-import { getPublicationsPath, getRoutePath, type Locale } from '@/i18n/config';
+import { getRoutePath, type Locale } from '@/i18n/config';
 import { t } from '@/i18n/ui';
 import { cacheOnCdn } from '@/lib/live';
 import { useSanity } from '@/lib/sanity/fetch';
@@ -27,12 +25,10 @@ const data = await sanity.client.fetch(HOME_OUTREACH_QUERY, { language: locale }
 if (!sanity.preview) cacheOnCdn(Astro.response.headers);
 
 const articles = data.articles;
-const featured = (data.featuredPublications ?? []).filter((p) => p !== null);
-const publications = featured.length > 0 ? featured : data.latestPublications;
 ---
 
 {
-  (articles.length > 0 || publications.length > 0) && (
+  articles.length > 0 && (
     <section class="section section--alt" aria-labelledby="outreach-title">
       <Container>
         <SectionHeading
@@ -42,46 +38,14 @@ const publications = featured.length > 0 ? featured : data.latestPublications;
           href={getRoutePath('articles', locale)}
           linkLabel={strings.home.allOutreach}
         />
-        {articles.length > 0 && (
-          <ul role="list" class="card-grid">
-            {articles.map((article) => (
-              <li>
-                <ArticleCard article={article} locale={locale} headingLevel="h3" />
-              </li>
-            ))}
-          </ul>
-        )}
-        {publications.length > 0 && (
-          <div class="publications">
-            <div class="publications-heading">
-              <h3 class="eyebrow">{strings.nav.publications}</h3>
-              <a href={getPublicationsPath(locale)} class="arrow-link">{strings.home.allPublications}</a>
-            </div>
-            {publications.map((publication) => (
-              <PublicationItem publication={publication} locale={locale} />
-            ))}
-          </div>
-        )}
+        <ul role="list" class="card-grid">
+          {articles.map((article) => (
+            <li>
+              <ArticleCard article={article} locale={locale} headingLevel="h3" />
+            </li>
+          ))}
+        </ul>
       </Container>
     </section>
   )
 }
-
-<style>
-  .publications {
-    max-width: 52rem;
-  }
-
-  .card-grid + .publications {
-    margin-top: var(--space-2xl);
-  }
-
-  .publications-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-s);
-    margin-bottom: var(--space-s);
-  }
-</style>

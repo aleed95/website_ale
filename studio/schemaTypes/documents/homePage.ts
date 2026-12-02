@@ -121,6 +121,8 @@ export const homePage = defineType({
       title: 'Pubblicazioni in evidenza',
       type: 'array',
       group: 'sections',
+      // Publications were dropped from the site (December 2026): kept only so old data does not warn.
+      hidden: true,
       description: 'Facoltativo. Compaiono in home nel blocco Divulgazione, sotto gli articoli. Se lo lasci vuoto, compaiono le ultime tre. Le modifiche vanno online da sole.',
       of: [{ type: 'reference', to: [{ type: 'publication' }] }],
       validation: (rule) => rule.max(4).unique(),

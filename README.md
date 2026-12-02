@@ -49,7 +49,7 @@ translated and defined once in [`web/src/i18n/config.ts`](web/src/i18n/config.ts
 | About | `/chi-sono/` | `/en/about/` |
 | Services | `/servizi/` | `/en/services/` |
 | Projects | `/progetti/` (+ `/progetti/<slug>/`) | `/en/projects/` |
-| Divulgazione (articles + publications) | `/divulgazione/` (+ `/divulgazione/<slug>/`) | `/en/outreach/` |
+| Divulgazione (articles by rubric) | `/divulgazione/` (+ `/divulgazione/<slug>/`) | `/en/outreach/` |
 | Contact | `/contatti/` | `/en/contact/` |
 
 Every page emits `hreflang` alternates and a canonical URL; the language switcher links
@@ -62,7 +62,7 @@ to the translated page when it exists, otherwise to the other language's home pa
 | Services, projects, articles, pages | One document per language, linked by the official `@sanity/document-internationalization` plugin | Each version has its own slug, SEO and rich text |
 | Home, Chi sono, Testi delle sezioni | One fixed document per language (`homePage-it`, `biography-en`, `sectionPages-it`…) | Single pages: no lists, nothing to create or delete |
 | Site settings, navigation & footer, categories, author bio | Shared document with IT/EN fields side by side | Short labels: editing both languages in one place is simpler |
-| Publications | Shared document; only the description has IT/EN | Titles of scientific works stay in their original language |
+| Rubrics of the Divulgazione page | Shared document with IT/EN fields | Every article belongs to one rubric |
 
 ---
 
