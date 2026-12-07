@@ -124,3 +124,14 @@ test('assets and the page itself are excluded from the function', () => {
     '/admin/*',
   ]);
 });
+
+test('"/admin" in any capitalisation goes to the Studio, even when the site is public', async () => {
+  for (const path of ['/Admin', '/ADMIN/', '/Admin/structure', '/admin%20']) {
+    const response = await run(path);
+    assert.equal(response?.status, 302, path);
+    assert.equal(response?.headers.get('location'), 'https://alessandrodini.sanity.studio/', path);
+  }
+  env.COMING_SOON = 'false';
+  assert.equal((await run('/Admin'))?.status, 302);
+  assert.equal(await run('/administration-page'), undefined);
+});

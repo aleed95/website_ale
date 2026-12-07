@@ -17,6 +17,9 @@ const COOKIE = 'anteprima';
 const PARAM = 'anteprima';
 const COMING_SOON_PATH = '/in-costruzione/';
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
+const STUDIO_URL = 'https://alessandrodini.sanity.studio/';
+/** "/admin" written in any case ("/Admin", "/ADMIN/"…), possibly with trailing spaces. */
+const ADMIN_PATH = /^\/admin(\/.*)?$/i;
 
 /**
  * Responses created here do not get the [[headers]] of netlify.toml, so the same
@@ -51,9 +54,19 @@ function redirectWithoutParam(url: URL, cookie: string): Response {
 }
 
 export default async function comingSoon(request: Request, context: Context): Promise<Response | void> {
+  const url = new URL(request.url);
+
+  // netlify.toml sends "/admin" to the Studio, but its redirects are case-sensitive:
+  // a browser that types "/Admin" would get the 404 page. Catch every other spelling here.
+  if (ADMIN_PATH.test(url.pathname.replace(/(%20|\s)+$/, ''))) {
+    return new Response(null, {
+      status: 302,
+      headers: withSecurityHeaders(new Headers({ Location: STUDIO_URL, 'Cache-Control': 'no-store' })),
+    });
+  }
+
   if (Netlify.env.get('COMING_SOON') !== 'true') return; // public: serve the site normally
 
-  const url = new URL(request.url);
   const secret = Netlify.env.get('PREVIEW_SECRET') ?? '';
   const token = secret.length >= 16 ? await sha256(secret) : null;
   const param = url.searchParams.get(PARAM);
